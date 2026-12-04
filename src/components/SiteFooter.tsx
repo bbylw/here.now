@@ -41,11 +41,11 @@ export function SiteFooter() {
         </div>
         <div className="footer-col">
           <h4>资源</h4>
-          <a href="https://github.com/bbylw/here.now" target="_blank" rel="noreferrer">
-            GitHub 仓库
+          <a href="https://here.now/docs#install-skill" target="_blank" rel="noreferrer">
+            Agent Skill
           </a>
-          <a href="https://github.com/heredotnow/skill" target="_blank" rel="noreferrer">
-            官方 Skill
+          <a href="https://here.now/install.sh" target="_blank" rel="noreferrer">
+            安装脚本
           </a>
           <a href="https://here.now/llms.txt" target="_blank" rel="noreferrer">
             llms.txt

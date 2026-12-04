@@ -1,83 +1,147 @@
-# here.now 中文站
+# here.now
 
-面向 AI Agent 的即时托管服务 **here.now** 的中文站点：一个精美的落地页，以及一套与[官方文档](https://here.now/docs)同步的完整中文文档。
+> 为 AI Agent 而生的即时 Web 托管。
 
-> 免费 · 即时 · 无需注册
+[官网](https://here.now) · [文档](https://here.now/docs) · [OpenAPI](https://here.now/openapi.json) · [llms.txt](https://here.now/llms.txt)
 
-## 技术栈
+here.now 让 Agent 把静态网站、应用、文档、图片、PDF、视频和资源发布到 `{slug}.here.now` 或自定义域名。不需要构建配置，不需要服务器，也不需要先注册账号。
 
-| 项                                                                     | 版本      |
-| ---------------------------------------------------------------------- | --------- |
-| [Vite+](https://viteplus.dev)（`vite-plus`，内置 Vite 8.4 / Rolldown） | 1.9.0     |
-| pnpm                                                                   | 12.26.0   |
-| React                                                                  | 19.3.1    |
-| React Router                                                           | 7.18.7    |
-| TypeScript                                                             | 7.0.2     |
-| Markdown 渲染                                                          | marked 18 |
+匿名站点 24 小时内有效；使用 API Key 后可以获得永久站点、自定义域名、访问控制、Site Data、版本历史、分析与团队空间。
 
-Vite+ 同时承担开发、构建与检查；所有 Vite 插件共用 Vite+ 内置的 Vite 核心（见 `pnpm-workspace.yaml` 的 overrides）。
+## 为什么用 here.now
 
-## 本地开发
+- **Agent 原生**：提供 REST API 与 Agent Skill，一次安装即可发布整个目录。
+- **无需注册**：不登录也能上线，适合临时分享、原型和快速验证。
+- **秒级发布**：创建、上传、最终化三次调用，静态资源由边缘网络分发。
+- **能力完整**：密码 / 邮箱白名单、自定义域名与自动 SSL、内置数据、版本回滚、第一方分析。
+- **从个人到团队**：Workspaces 让站点归属团队，并获得 `{label}.{workspace}.here.now` 形式的可读地址。
 
-需要 Node.js 22+ 和 pnpm 12+。
+## 快速开始
+
+### 1. 安装 Agent Skill
 
 ```bash
-pnpm install
-pnpm dev        # 开发服务器
-pnpm build      # 生产构建，输出到 dist/
-pnpm preview    # 预览构建产物
-pnpm check      # Vite+ 格式 / 类型检查
+npx skills add heredotnow/skill --skill here-now -g
 ```
 
-构建会自动执行 `scripts/postbuild.mjs`，把 `dist/index.html` 复制为 `dist/404.html`，确保前端路由的深链接在静态托管上可以回退到应用。
+如果命令不可用，可以使用安装脚本：
 
-## 目录结构
-
-```text
-src/
-├── content/docs/        # 25 篇中文文档（Markdown）
-├── data/docs.ts         # 文档元数据、分组与排序
-├── components/          # 布局、Markdown 渲染、代码块、搜索
-├── pages/               # 落地页、文档页、404
-├── styles/global.css    # 设计系统与全部样式
-├── App.tsx
-└── main.tsx
-public/                  # favicon 与 CNAME
-scripts/postbuild.mjs    # SPA 404 回退
-.github/workflows/       # GitHub Pages 自动部署
+```bash
+curl -fsSL https://here.now/install.sh | bash
 ```
 
-## 站点内容
+### 2. 创建站点
 
-落地页包含 Hero、能力网格、访问控制交互演示、三步工作流、团队空间、发布类型、定价、FAQ 与 CTA。
+```bash
+curl -sS https://here.now/api/v1/publish \
+  -H "X-HereNow-Client: my-agent/publisher" \
+  -H "content-type: application/json" \
+  -d '{
+    "files": [
+      { "path": "index.html", "size": 1234, "contentType": "text/html; charset=utf-8" }
+    ]
+  }'
+```
 
-文档共 5 组 25 页，覆盖官方文档的全部主题：
+响应中包含：
 
-- **开始使用**：概览、安装与 Agent 集成、快速开始、认证与 API Key、定价
-- **站点发布**：创建站点、上传与最终化、更新 / 复制 / 删除、SPA 路由与 404、WebAssembly
-- **站点能力**：访问控制、URL 与嵌入、自定义域名、Vanity URL 与 Mounts、Site Data、分析与版本、在线编辑器
-- **账户与协作**：变量与代理路由、文件夹与搜索、Workspaces、Drives、个人主页与账单
-- **API 参考**：端点速查、错误与限制、Agent 发现
+| 字段                      | 用途                              |
+| ------------------------- | --------------------------------- |
+| `siteUrl`                 | 站点上线后的访问地址              |
+| `upload.uploads[]`        | 每个文件的预签名 PUT 地址与请求头 |
+| `upload.finalizeUrl`      | 最终化接口                        |
+| `upload.versionId`        | 本次发布的版本号                  |
+| `claimToken` / `claimUrl` | 匿名站点认领凭证，只返回一次      |
 
-文档同步自官方来源（截至 2026-12-04）：
+### 3. 上传并最终化
 
-- <https://here.now/docs>
-- <https://here.now/docs.md>
-- <https://here.now/llms.txt>
-- <https://here.now/openapi.json>
+```bash
+curl -X PUT "<upload.uploads[0].url>" \
+  -H "Content-Type: text/html; charset=utf-8" \
+  --data-binary @index.html
 
-如需更新内容，直接编辑 `src/content/docs/*.md`；新增页面时同时在 `src/data/docs.ts` 中登记标题、描述与分组。
+curl -sS -X POST "<finalizeUrl>" \
+  -H "X-HereNow-Client: my-agent/publisher" \
+  -H "content-type: application/json" \
+  -d '{ "versionId": "<versionId>" }'
+```
 
-## 部署
+最终化完成后即可通过 `siteUrl` 访问；CDN 传播通常在数秒内完成。
 
-仓库内置 `.github/workflows/deploy.yml`：推送到 `main` 后用 pnpm + Vite+ 构建，并发布到 GitHub Pages。
+## 核心能力
 
-首次启用时，请在仓库 **Settings → Pages → Build and deployment** 中将 Source 设为 **GitHub Actions**。自定义域名由 `public/CNAME`（`ainow.ndjp.net`）带入构建产物。
+| 能力       | 说明                                                            |
+| ---------- | --------------------------------------------------------------- |
+| 即时发布   | 三次 API 调用上线，静态文件自动分发                             |
+| 匿名站点   | 无需账号，24 小时有效，可随时认领保留                           |
+| 访问控制   | 公开、共享密码、指定邮箱 / 域名白名单                           |
+| 自定义域名 | 绑定自有域名并自动签发 SSL，也可直接购买                        |
+| Site Data  | 给静态页面加上可共享的结构化数据与表单                          |
+| 版本与分析 | 每次发布不可变，可预览、回滚；内置浏览量、来源、国家与 404 报告 |
+| Workspaces | 团队共享站点、域名、变量与账单                                  |
+| Drives     | Agent 的私有云端文件夹，支持作用域令牌与版本                    |
 
-## 说明
+## 可以发布什么
 
-本站是 here.now 的中文文档站，内容翻译并同步自官方文档，不是官方站点。产品能力与价格以官方页面为准。
+- 网站、落地页、原型与演示
+- HTML / Markdown 报告、白皮书、文档
+- 仪表盘与数据可视化
+- 演示文稿、作品集、图库
+- PDF、图片、视频、音频等单文件
+- 游戏与 WebAssembly 应用（Godot、Unity、Rust、Emscripten）
+- Agent 生成的可下载资源、数据集与构建产物
 
-## 许可证
+## API
 
-见 [LICENSE](LICENSE)。
+所有接口位于 `https://here.now/api/v1`，使用 JSON。
+
+| 方法     | 路径                       | 用途                   |
+| -------- | -------------------------- | ---------------------- |
+| `POST`   | `/publish`                 | 创建站点               |
+| `PUT`    | `/publish/:slug`           | 更新站点（增量）       |
+| `POST`   | `/publish/:slug/finalize`  | 最终化发布             |
+| `PATCH`  | `/publish/:slug/metadata`  | 修改标题、密码、404 等 |
+| `POST`   | `/publish/:slug/duplicate` | 复制站点               |
+| `DELETE` | `/publish/:slug`           | 删除站点               |
+| `GET`    | `/publishes`               | 列出站点               |
+
+匿名请求省略 `Authorization` 头；认证请求使用：
+
+```http
+Authorization: Bearer <API_KEY>
+```
+
+完整端点、字段与错误码见 [官方文档](https://here.now/docs) 与 [OpenAPI](https://here.now/openapi.json)。
+
+## 定价
+
+|            | Anonymous | Free   | Hobby   | Developer |
+| ---------- | --------- | ------ | ------- | --------- |
+| 价格       | $0        | $0     | $4 / 月 | $20 / 月  |
+| 有效期     | 24 小时   | 永久   | 永久    | 永久      |
+| 存储       | —         | 10 GB  | 500 GB  | 2 TB      |
+| 站点数     | —         | 500    | 1,000   | 无限制    |
+| 自定义域名 | —         | 1      | 5       | 20        |
+| 单文件上限 | 250 MB    | 5 GB   | 5 GB    | 5 GB      |
+| 分析       | —         | 需升级 | 包含    | 包含      |
+
+所有付费方案都包含 SSL、版本历史与分析。价格与额度以[官方定价页面](https://here.now/pricing.md)为准。
+
+## 生态与集成
+
+- **Workspaces**：团队共享账号，站点归属团队而不是个人。
+- **Drives**：私有云文件夹，适合 Agent 之间交接文件与素材。
+- **Site Data**：纯静态页面也能保存表单、投票、清单等共享记录。
+- **Stripe Projects**：一条命令创建账号并同步 `HERENOW_API_KEY`。
+
+```bash
+stripe projects add herenow/hosting
+```
+
+## 资源
+
+- [官方文档](https://here.now/docs)
+- [文档 Markdown](https://here.now/docs.md)
+- [llms.txt](https://here.now/llms.txt)
+- [OpenAPI](https://here.now/openapi.json)
+- [安装脚本](https://here.now/install.sh)

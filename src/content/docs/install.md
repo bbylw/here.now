@@ -6,7 +6,7 @@
 npx skills add heredotnow/skill --skill here-now -g
 ```
 
-`-g` 表示全局安装。如果希望把 skill 固定在某个仓库里、只对当前项目生效，去掉 `-g`。
+`-g` 表示全局安装。如果希望 skill 只对当前项目生效，去掉 `-g`。
 
 如果上面的命令失败，可以使用备用安装脚本：
 
@@ -14,7 +14,7 @@ npx skills add heredotnow/skill --skill here-now -g
 curl -fsSL https://here.now/install.sh | bash
 ```
 
-安装完成后，Agent 就可以通过脚本调用发布流程。Skill 仓库与详细说明见 [github.com/heredotnow/skill](https://github.com/heredotnow/skill)。
+安装完成后，Agent 就可以通过脚本调用发布流程。详细说明与最新安装方式见 [here.now/docs](https://here.now/docs)。
 
 ## 通过 Stripe Projects 开通
 

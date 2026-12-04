@@ -65,15 +65,6 @@ export function SiteHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
             <kbd>⌘K</kbd>
           </button>
           <a
-            className="icon-link hide-mobile"
-            href="https://github.com/bbylw/here.now"
-            target="_blank"
-            rel="noreferrer"
-            aria-label="GitHub 仓库"
-          >
-            <Icon name="github" size={19} />
-          </a>
-          <a
             className="button button-primary header-cta hide-mobile"
             href="https://here.now"
             target="_blank"
@@ -101,9 +92,6 @@ export function SiteHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
               {link.label}
             </Link>
           ))}
-          <a href="https://github.com/bbylw/here.now" target="_blank" rel="noreferrer">
-            GitHub 仓库
-          </a>
           <a
             className="button button-primary"
             href="https://here.now"
