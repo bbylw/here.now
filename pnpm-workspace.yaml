@@ -1,0 +1,6 @@
+packages:
+  - .
+
+overrides:
+  # 让所有插件共用 Vite+ 内置的 Vite 核心（vite-plus 1.9.0 -> core 8.4.0）
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
